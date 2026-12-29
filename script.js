@@ -10,57 +10,189 @@
   }
 
   /* ----------------------------------------
-   * 1. Crisp Entrances & Stagger Scroll Reveal
+   * 1. Bidirectional Crisp Scroll & Hero Reveals
    * ---------------------------------------- */
   function initEntrances() {
     if (!hasGSAP || prefersReducedMotion) return;
 
+    const heroSection = document.getElementById("home");
     const heroItems = document.querySelectorAll(".reveal-hero");
     if (heroItems.length) {
-      gsap.from(heroItems, {
-        y: 14,
-        opacity: 0,
-        duration: 0.52,
-        stagger: 0.08,
-        ease: "power3.out",
-        clearProps: "opacity,transform",
-      });
+      gsap.fromTo(
+        heroItems,
+        { y: 16, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.54,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform",
+        }
+      );
+
+      if (hasScrollTrigger && heroSection) {
+        ScrollTrigger.create({
+          trigger: heroSection,
+          start: "top 85%",
+          end: "bottom 15%",
+          onLeave: () => {
+            gsap.to(heroItems, {
+              y: -12,
+              opacity: 0,
+              duration: 0.24,
+              ease: "power2.in",
+              overwrite: "auto",
+            });
+          },
+          onEnterBack: () => {
+            gsap.fromTo(
+              heroItems,
+              { y: -18, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.52,
+                stagger: 0.06,
+                ease: "power3.out",
+                overwrite: "auto",
+                clearProps: "transform",
+              }
+            );
+          },
+        });
+      }
     }
 
     if (!hasScrollTrigger) return;
 
-    // Section headers & content blocks
+    // Bidirectional reveal for all sections & content blocks (scroll down & scroll up)
     gsap.utils.toArray(".gs-reveal").forEach((el) => {
-      gsap.from(el, {
-        y: 16,
-        opacity: 0,
-        duration: 0.48,
-        ease: "power3.out",
-        clearProps: "opacity,transform",
-        scrollTrigger: {
-          trigger: el,
-          start: "top 88%",
-          once: true,
+      gsap.set(el, { opacity: 0, y: 18 });
+
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 92%",
+        end: "bottom 8%",
+        onEnter: () => {
+          gsap.fromTo(
+            el,
+            { y: 18, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.5,
+              ease: "power3.out",
+              overwrite: "auto",
+              clearProps: "transform",
+            }
+          );
+        },
+        onLeave: () => {
+          gsap.to(el, {
+            y: -12,
+            opacity: 0,
+            duration: 0.24,
+            ease: "power2.in",
+            overwrite: "auto",
+          });
+        },
+        onEnterBack: () => {
+          gsap.fromTo(
+            el,
+            { y: -18, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.5,
+              ease: "power3.out",
+              overwrite: "auto",
+              clearProps: "transform",
+            }
+          );
+        },
+        onLeaveBack: () => {
+          gsap.to(el, {
+            y: 14,
+            opacity: 0,
+            duration: 0.24,
+            ease: "power2.in",
+            overwrite: "auto",
+          });
         },
       });
     });
 
-    // Horizontal stagger entrance for project cards
-    const cards = gsap.utils.toArray(".gs-card");
+    // Bidirectional horizontal stagger entrance for visible project cards
+    const allCards = gsap.utils.toArray(".gs-card");
     const viewport = document.getElementById("projectsViewport");
-    if (cards.length && viewport) {
-      gsap.from(cards, {
-        x: 24,
-        y: 12,
-        opacity: 0,
-        duration: 0.52,
-        stagger: 0.07,
-        ease: "power3.out",
-        clearProps: "opacity,transform",
-        scrollTrigger: {
-          trigger: viewport,
-          start: "top 86%",
-          once: true,
+    if (allCards.length && viewport) {
+      const getVisible = () => allCards.filter((c) => c.style.display !== "none");
+      gsap.set(allCards, { opacity: 0, y: 12 });
+
+      ScrollTrigger.create({
+        trigger: viewport,
+        start: "top 90%",
+        end: "bottom 10%",
+        onEnter: () => {
+          const visible = getVisible();
+          if (!visible.length) return;
+          gsap.fromTo(
+            visible,
+            { x: 24, y: 12, opacity: 0 },
+            {
+              x: 0,
+              y: 0,
+              opacity: 1,
+              duration: 0.52,
+              stagger: 0.07,
+              ease: "power3.out",
+              overwrite: "auto",
+              clearProps: "transform",
+            }
+          );
+        },
+        onLeave: () => {
+          const visible = getVisible();
+          if (!visible.length) return;
+          gsap.to(visible, {
+            y: -12,
+            opacity: 0,
+            duration: 0.22,
+            stagger: 0.03,
+            ease: "power2.in",
+            overwrite: "auto",
+          });
+        },
+        onEnterBack: () => {
+          const visible = getVisible();
+          if (!visible.length) return;
+          gsap.fromTo(
+            visible,
+            { x: -24, y: -12, opacity: 0 },
+            {
+              x: 0,
+              y: 0,
+              opacity: 1,
+              duration: 0.52,
+              stagger: 0.07,
+              ease: "power3.out",
+              overwrite: "auto",
+              clearProps: "transform",
+            }
+          );
+        },
+        onLeaveBack: () => {
+          const visible = getVisible();
+          if (!visible.length) return;
+          gsap.to(visible, {
+            y: 14,
+            opacity: 0,
+            duration: 0.22,
+            stagger: 0.03,
+            ease: "power2.in",
+            overwrite: "auto",
+          });
         },
       });
     }
@@ -132,6 +264,12 @@
         setMenuState(false);
       }
     });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && navLinks.classList.contains("open")) {
+        setMenuState(false);
+      }
+    });
   }
 
   /* ----------------------------------------
@@ -168,12 +306,13 @@
       const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
       const currentScroll = viewport.scrollLeft;
 
+      viewport.classList.toggle("is-static", maxScroll <= 4);
       if (prevBtn) prevBtn.disabled = currentScroll <= 4;
       if (nextBtn) nextBtn.disabled = maxScroll <= 4 || currentScroll >= maxScroll - 4;
 
       const step = getStepWidth();
       const activeIdx = maxScroll <= 4
-        ? 1
+        ? Math.min(total, 1)
         : Math.min(total, Math.max(1, Math.round(currentScroll / step) + 1));
 
       if (counterEl) {
@@ -208,7 +347,7 @@
     let startScrollLeft = 0;
 
     viewport.addEventListener("mousedown", (e) => {
-      if (e.button !== 0 || e.target.closest("button, a")) return;
+      if (e.button !== 0 || e.target.closest("button, a") || viewport.classList.contains("is-static")) return;
       isPointerDown = true;
       wasDraggingTrack = false;
       startX = e.pageX;
@@ -258,30 +397,44 @@
           b.setAttribute("aria-selected", String(isActive));
         });
 
-        track.classList.toggle("is-filtered", filter !== "all");
+        const isFiltered = filter !== "all";
+        track.classList.toggle("is-filtered", isFiltered);
 
         const visibleCards = [];
         allCards.forEach((card) => {
-          const matches = filter === "all" || card.dataset.category === filter;
+          const matches = !isFiltered || card.dataset.category === filter;
           card.style.display = matches ? "flex" : "none";
           if (matches) visibleCards.push(card);
         });
 
+        if (isFiltered) {
+          track.dataset.visibleCount = String(visibleCards.length);
+        } else {
+          delete track.dataset.visibleCount;
+        }
+
         viewport.scrollTo({ left: 0, behavior: "auto" });
 
         if (hasGSAP && !prefersReducedMotion && visibleCards.length) {
+          gsap.killTweensOf(visibleCards);
           gsap.fromTo(
             visibleCards,
-            { opacity: 0, x: 16 },
+            { opacity: 0, y: 12, scale: 0.98 },
             {
               opacity: 1,
-              x: 0,
-              duration: 0.34,
-              stagger: 0.05,
+              y: 0,
+              scale: 1,
+              duration: 0.38,
+              stagger: 0.06,
               ease: "power3.out",
-              clearProps: "opacity,transform",
+              overwrite: "auto",
+              clearProps: "transform",
             }
           );
+        } else {
+          visibleCards.forEach((c) => {
+            c.style.opacity = "1";
+          });
         }
 
         requestAnimationFrame(updateTrackUI);
