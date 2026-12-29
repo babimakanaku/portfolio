@@ -460,6 +460,10 @@
         "Built custom DAX measures and dynamic PivotTables with slicers for sales trends, top brands, and pricing analysis.",
         "Applied Excel Goal Seek scenarios to evaluate revenue and margin targets.",
       ],
+      link: {
+        href: "https://1drv.ms/x/c/6208953a3b414165/IQDH8ezmxoiGTLpL0dMVIZ4uARTggpuIaDCZVNIFu__ks4E?e=zo5qFt",
+        label: "Open Excel workbook",
+      },
       images: [
         { src: "assets/ebay5.png", caption: "Interactive Excel dashboard — revenue, monthly trend, condition, and price vs. rating" },
         { src: "assets/ebay6.png", caption: "Analysis sheet — PivotTables, summary KPIs, and calculations" },
@@ -480,6 +484,10 @@
         "Identified and documented 10 functional and UI defects with clear reproduction steps, expected vs. actual results, and severity ratings.",
         "Maintained centralized test execution logs and defect reports in Google Sheets for regression tracking.",
       ],
+      link: {
+        href: "https://docs.google.com/spreadsheets/d/1FDJgPaxLaDwgcFNQqFMXTS8hG-IZRH9cTCRVMqC02GU/edit?usp=sharing",
+        label: "Open Google Sheet",
+      },
       images: [
         { src: "assets/periplus3.png", caption: "Test evidence — manual account registration and confirmation screen (Pass)" },
         { src: "assets/periplus1.png", caption: "Test case spec — WEB-PERI-REG-01-001 (positive account registration)" },
@@ -501,6 +509,10 @@
         "Modeled relational MySQL tables (products, transactions, users, vendors) and managed queries via phpMyAdmin.",
         "Structured consistent dark-theme UI across both customer storefront and administrative workflows.",
       ],
+      link: {
+        href: "https://github.com/nicolamarvels/furniland",
+        label: "Open GitHub repo",
+      },
       images: [
         { src: "assets/furniland/extra-6.jpg", caption: "Product catalog — vendor filter, sorting, and product search bar" },
         { src: "assets/furniland/extra-7.jpg", caption: "Filtered catalog — Rustika vendor sorted by Name Z–A" },
@@ -526,6 +538,10 @@
         "Designed full UML suite: Use Case, Class, Sequence, and State Transition Diagrams covering bookings, payments, cancellations, and reporting.",
         "Packaged all 7 editable diagram sheets in a single Draw.io source file available for download below.",
       ],
+      link: {
+        href: "https://drive.google.com/file/d/1f_QghtO-7ePCTMBTXagIx0U95N5nbMsI/view?usp=sharing",
+        label: "Open in Google Drive",
+      },
       download: {
         href: "assets/stsport-analysis-design.drawio",
         label: "Download .drawio (7 diagrams)",
@@ -547,6 +563,10 @@
         "Built clickable screens for facility detail, event feeds, notifications, and live CCTV traffic updates.",
         "Structured clear visual hierarchy so users can reach nearby activities in minimal taps.",
       ],
+      link: {
+        href: "https://www.figma.com/design/eLelUW3UvtuomoaAzJWu9e/Social-Door-UI?node-id=222-22929&t=4Ty62vPOWwrmWO4w-1",
+        label: "Open Figma file",
+      },
       images: [
         { src: "assets/social-door1.png", caption: "Activities screen (mockup) — sports categories, bookings, and recommendations" },
         { src: "assets/social-door2.png", caption: "Facility detail (mockup) — court rules, hours, and booking CTA" },
@@ -680,13 +700,18 @@
 
       listEl.innerHTML = data.highlights.map((item) => `<li>${item}</li>`).join("");
 
+      const externalLinkHtml = data.link
+        ? `<a href="${data.link.href}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${data.link.label}</a>`
+        : "";
+
       const downloadBtnHtml = data.download
         ? `<a href="${data.download.href}" download class="btn btn-secondary">${data.download.label}</a>`
         : "";
 
       actionsEl.innerHTML = `
-        <a href="#contact" class="btn btn-primary modal-contact-btn">Discuss this project</a>
+        ${externalLinkHtml}
         ${downloadBtnHtml}
+        <a href="#contact" class="btn btn-secondary modal-contact-btn">Discuss this project</a>
         <button type="button" class="btn btn-secondary modal-close-secondary">Close</button>
       `;
 
