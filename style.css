@@ -197,7 +197,8 @@ a {
   transition: color var(--t-fast) var(--ease);
 }
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a.active {
   color: var(--text);
 }
 
@@ -484,8 +485,15 @@ a {
 }
 
 /* ========================================
- * Filter Bar
+ * Filter Bar & Horizontal Track Controls
  * ======================================== */
+.projects-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .filter-bar {
   display: inline-flex;
   flex-wrap: wrap;
@@ -520,66 +528,184 @@ a {
   color: var(--text);
 }
 
-/* ========================================
- * Selected Projects (Symmetric 2 + 3 Grid)
- * ======================================== */
-.projects-grid {
+.track-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.track-counter {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--text-muted);
+  min-width: 56px;
+  text-align: right;
+  margin-right: 4px;
+}
+
+.track-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--text);
+  cursor: pointer;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 20px;
+  place-items: center;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.track-btn:hover:not(:disabled) {
+  background-color: var(--surface-raised);
+  border-color: rgba(237, 237, 237, 0.24);
+}
+
+.track-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.track-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ========================================
+ * Selected Projects — Horizontal Interactive Track
+ * ======================================== */
+.projects-viewport {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: visible;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 8px 2px 16px;
+  margin: -8px -2px 0;
+  cursor: grab;
+  user-select: none;
+}
+
+.projects-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.projects-viewport.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+
+.projects-track {
+  display: flex;
   align-items: stretch;
+  gap: 20px;
+  width: max-content;
+  min-width: 100%;
 }
 
-.projects-grid:not(.is-filtered) .project-card:nth-child(1),
-.projects-grid:not(.is-filtered) .project-card:nth-child(2) {
-  grid-column: span 3;
-}
-
-.projects-grid:not(.is-filtered) .project-card:nth-child(3),
-.projects-grid:not(.is-filtered) .project-card:nth-child(4),
-.projects-grid:not(.is-filtered) .project-card:nth-child(5) {
-  grid-column: span 2;
-}
-
-.projects-grid.is-filtered {
-  grid-template-columns: repeat(auto-fit, minmax(320px, 520px));
-  justify-content: center;
-}
-
-.projects-grid.is-filtered .project-card {
-  grid-column: auto;
+.projects-track.is-filtered {
+  justify-content: flex-start;
 }
 
 .project-card {
+  position: relative;
+  flex: 0 0 420px;
+  width: 420px;
+  scroll-snap-align: start;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  height: 100%;
-  transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+  --mx: 50%;
+  --my: 0%;
+  transition: transform var(--t-med) var(--ease), border-color var(--t-med) var(--ease), box-shadow var(--t-med) var(--ease), background-color var(--t-med) var(--ease);
+}
+
+/* Subtle interactive cursor sheen — crisp & non-distracting */
+.project-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(380px circle at var(--mx) var(--my), rgba(237, 237, 237, 0.055), transparent 65%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity var(--t-med) var(--ease);
 }
 
 .project-card:hover {
-  border-color: var(--border-strong);
+  transform: translateY(-4px);
+  border-color: rgba(237, 237, 237, 0.18);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.36);
 }
 
+.project-card:hover::before {
+  opacity: 1;
+}
+
+/* Uniform 16:10 thumbnail framing with dark/subtle matting & caption */
 .project-media {
   position: relative;
-  height: 240px;
+  padding: 12px 12px 10px;
   background-color: var(--bg-deep);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
   border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   cursor: pointer;
 }
 
-/* Neutral surface framing matched to each artifact */
-.media-ebay {
-  background-color: #172743;
+.media-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background-color: #111113;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Dark/subtle contrast control so bright Excel/Sheets screenshots don't blow out */
+.media-toned::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 15, 16, 0.12) 0%, rgba(15, 15, 16, 0.06) 60%, rgba(15, 15, 16, 0.22) 100%);
+  pointer-events: none;
+  transition: opacity var(--t-med) var(--ease);
+}
+
+.media-toned img {
+  filter: brightness(0.91) contrast(0.97);
+  transition: filter var(--t-med) var(--ease), transform var(--t-slow) var(--ease);
+}
+
+.project-card:hover .media-toned::after {
+  opacity: 0.45;
+}
+
+.project-card:hover .media-toned img {
+  filter: brightness(0.98) contrast(1);
+}
+
+.media-caption {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.media-ebay .media-frame {
+  background-color: #152238;
 }
 
 .media-img-cover {
@@ -587,27 +713,33 @@ a {
   height: 100%;
   object-fit: cover;
   object-position: center top;
+  transition: transform var(--t-slow) var(--ease);
 }
 
-.media-furniland {
+.media-furniland .media-frame {
   background-color: #0d1626;
-  padding: 16px;
 }
 
-.media-stsport {
-  background-color: #0f0f10;
-  padding: 16px;
+.media-stsport .media-frame {
+  background-color: #0e0e10;
+  padding: 10px;
 }
 
 .media-img-contain {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transition: transform var(--t-slow) var(--ease);
 }
 
-.media-periplus {
-  background-color: #141415;
-  padding: 16px;
+.project-card:hover .media-img-cover,
+.project-card:hover .media-img-contain {
+  transform: scale(1.025);
+}
+
+.media-periplus .media-frame {
+  background-color: #141416;
+  padding: 10px;
 }
 
 .media-stack {
@@ -621,26 +753,26 @@ a {
 
 .media-stack img {
   width: 100%;
-  background-color: #ffffff;
-  border-radius: var(--radius-sm);
+  background-color: #f4f4f5;
+  border-radius: 4px;
   object-fit: contain;
   object-position: center;
 }
 
 .media-stack .stack-top {
-  height: 36%;
-  padding: 4px;
+  height: 34%;
+  padding: 3px;
 }
 
 .media-stack .stack-bottom {
-  height: 60%;
+  height: 62%;
   padding: 2px;
 }
 
-/* Social Door — symmetric 3-phone trio on quiet dark surface */
-.media-socialdoor {
+/* Social Door — symmetric 3-phone trio inside 16:10 frame */
+.media-socialdoor .media-frame {
   background-color: #121214;
-  padding: 16px 12px 8px;
+  padding: 12px 10px 4px;
 }
 
 .media-phones {
@@ -656,6 +788,7 @@ a {
   height: 100%;
   width: auto;
   object-fit: contain;
+  transition: transform var(--t-slow) var(--ease);
 }
 
 .media-phones .phone-center {
@@ -678,6 +811,49 @@ a {
 .media-phones .phone-right {
   margin-left: -16px;
   transform: rotate(5deg) translateY(4px);
+}
+
+.project-card:hover .phone-center {
+  transform: translateY(-3px);
+}
+
+.project-card:hover .phone-left {
+  transform: rotate(-7deg) translate(-4px, 2px);
+}
+
+.project-card:hover .phone-right {
+  transform: rotate(7deg) translate(4px, 2px);
+}
+
+.track-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.track-progress-bar {
+  flex: 1;
+  max-width: 240px;
+  height: 2px;
+  background-color: var(--border-strong);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.track-progress-fill {
+  display: block;
+  height: 100%;
+  width: 25%;
+  background-color: var(--accent);
+  transition: width var(--t-med) var(--ease);
+}
+
+.track-hint {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 .project-body {
@@ -1264,20 +1440,9 @@ a.contact-row:hover .icon {
  * Responsive
  * ======================================== */
 @media (max-width: 1080px) {
-  .projects-grid,
-  .projects-grid.is-filtered {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .projects-grid:not(.is-filtered) .project-card:nth-child(n) {
-    grid-column: span 1;
-  }
-
-  .projects-grid:not(.is-filtered) .project-card:nth-child(5) {
-    grid-column: 1 / -1;
-    max-width: 560px;
-    width: 100%;
-    justify-self: center;
+  .project-card {
+    flex: 0 0 380px;
+    width: 380px;
   }
 }
 
@@ -1365,17 +1530,14 @@ a.contact-row:hover .icon {
     gap: 12px;
   }
 
-  .projects-grid,
-  .projects-grid.is-filtered {
-    grid-template-columns: 1fr;
+  .project-card {
+    flex: 0 0 min(320px, 86vw);
+    width: min(320px, 86vw);
   }
 
-  .projects-grid:not(.is-filtered) .project-card:nth-child(5) {
-    max-width: 100%;
-  }
-
-  .project-media {
-    height: 216px;
+  .track-nav {
+    width: 100%;
+    justify-content: flex-end;
   }
 
   .contact-row {

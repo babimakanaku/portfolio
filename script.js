@@ -10,54 +10,90 @@
   }
 
   /* ----------------------------------------
-   * 1. Subtle Entrance & Scroll Reveal
+   * 1. Crisp Entrances & Stagger Scroll Reveal
    * ---------------------------------------- */
   function initEntrances() {
     if (!hasGSAP || prefersReducedMotion) return;
 
-    // Single gentle entrance on load
     const heroItems = document.querySelectorAll(".reveal-hero");
     if (heroItems.length) {
       gsap.from(heroItems, {
-        y: 10,
+        y: 14,
         opacity: 0,
-        duration: 0.48,
-        stagger: 0.06,
-        ease: "power2.out",
+        duration: 0.52,
+        stagger: 0.08,
+        ease: "power3.out",
         clearProps: "opacity,transform",
       });
     }
 
-    // Quiet scroll reveals (once)
     if (!hasScrollTrigger) return;
 
+    // Section headers & content blocks
     gsap.utils.toArray(".gs-reveal").forEach((el) => {
       gsap.from(el, {
-        y: 10,
+        y: 16,
         opacity: 0,
-        duration: 0.42,
-        ease: "power2.out",
+        duration: 0.48,
+        ease: "power3.out",
         clearProps: "opacity,transform",
         scrollTrigger: {
           trigger: el,
-          start: "top 90%",
+          start: "top 88%",
           once: true,
         },
       });
     });
+
+    // Horizontal stagger entrance for project cards
+    const cards = gsap.utils.toArray(".gs-card");
+    const viewport = document.getElementById("projectsViewport");
+    if (cards.length && viewport) {
+      gsap.from(cards, {
+        x: 24,
+        y: 12,
+        opacity: 0,
+        duration: 0.52,
+        stagger: 0.07,
+        ease: "power3.out",
+        clearProps: "opacity,transform",
+        scrollTrigger: {
+          trigger: viewport,
+          start: "top 86%",
+          once: true,
+        },
+      });
+    }
   }
 
   /* ----------------------------------------
-   * 2. Scroll Progress Hairline
+   * 2. Scroll Progress Hairline & Active Nav
    * ---------------------------------------- */
-  function initScrollProgress() {
+  function initScrollTracking() {
     const progressBar = document.querySelector(".scroll-progress");
-    if (!progressBar) return;
+    const navLinks = Array.from(document.querySelectorAll(".nav-links a[href^='#']"));
+    const sections = navLinks
+      .map((a) => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
 
     const update = () => {
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 0;
-      progressBar.style.width = `${pct}%`;
+      if (progressBar) {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 0;
+        progressBar.style.width = `${pct}%`;
+      }
+
+      if (sections.length) {
+        const offset = window.scrollY + 140;
+        let currentId = "";
+        sections.forEach((sec) => {
+          if (sec.offsetTop <= offset) currentId = sec.id;
+        });
+        navLinks.forEach((link) => {
+          const isMatch = link.getAttribute("href") === `#${currentId}`;
+          link.classList.toggle("active", isMatch);
+        });
+      }
     };
 
     update();
@@ -99,59 +135,165 @@
   }
 
   /* ----------------------------------------
-   * 4. Project Category Filter
+   * 4. Horizontal Projects Track, Drag & Filter
    * ---------------------------------------- */
-  function initProjectFilter() {
-    const grid = document.querySelector(".projects-grid");
-    const buttons = document.querySelectorAll(".filter-btn");
-    const cards = Array.from(document.querySelectorAll(".project-card"));
-    if (!buttons.length || !cards.length) return;
+  let wasDraggingTrack = false;
 
-    buttons.forEach((btn) => {
+  function initProjectsTrack() {
+    const viewport = document.getElementById("projectsViewport");
+    const track = document.getElementById("projectsTrack");
+    const prevBtn = document.getElementById("trackPrev");
+    const nextBtn = document.getElementById("trackNext");
+    const counterEl = document.getElementById("trackCounter");
+    const progressEl = document.getElementById("trackProgress");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const allCards = Array.from(document.querySelectorAll(".project-card"));
+
+    if (!viewport || !track || !allCards.length) return;
+
+    const getVisibleCards = () => allCards.filter((c) => c.style.display !== "none");
+
+    const getStepWidth = () => {
+      const visible = getVisibleCards();
+      if (!visible.length) return 440;
+      const gap = parseFloat(getComputedStyle(track).gap || "20");
+      return visible[0].getBoundingClientRect().width + gap;
+    };
+
+    const pad2 = (n) => String(n).padStart(2, "0");
+
+    const updateTrackUI = () => {
+      const visible = getVisibleCards();
+      const total = visible.length;
+      const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+      const currentScroll = viewport.scrollLeft;
+
+      if (prevBtn) prevBtn.disabled = currentScroll <= 4;
+      if (nextBtn) nextBtn.disabled = maxScroll <= 4 || currentScroll >= maxScroll - 4;
+
+      const step = getStepWidth();
+      const activeIdx = maxScroll <= 4
+        ? 1
+        : Math.min(total, Math.max(1, Math.round(currentScroll / step) + 1));
+
+      if (counterEl) {
+        counterEl.textContent = `${pad2(activeIdx)} / ${pad2(total)}`;
+      }
+
+      if (progressEl) {
+        const ratio = maxScroll <= 4
+          ? 1
+          : Math.max(1 / Math.max(1, total), (currentScroll + viewport.clientWidth) / viewport.scrollWidth);
+        progressEl.style.width = `${Math.min(100, Math.round(ratio * 100))}%`;
+      }
+    };
+
+    const scrollByStep = (direction) => {
+      const step = getStepWidth();
+      viewport.scrollBy({
+        left: direction * step,
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    };
+
+    if (prevBtn) prevBtn.addEventListener("click", () => scrollByStep(-1));
+    if (nextBtn) nextBtn.addEventListener("click", () => scrollByStep(1));
+
+    viewport.addEventListener("scroll", updateTrackUI, { passive: true });
+    window.addEventListener("resize", updateTrackUI, { passive: true });
+
+    // Drag-to-scroll with mouse (click-safe threshold)
+    let isPointerDown = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+
+    viewport.addEventListener("mousedown", (e) => {
+      if (e.button !== 0 || e.target.closest("button, a")) return;
+      isPointerDown = true;
+      wasDraggingTrack = false;
+      startX = e.pageX;
+      startScrollLeft = viewport.scrollLeft;
+      viewport.classList.add("is-dragging");
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!isPointerDown) return;
+      const dx = e.pageX - startX;
+      if (Math.abs(dx) > 6) {
+        wasDraggingTrack = true;
+      }
+      if (wasDraggingTrack) {
+        viewport.scrollLeft = startScrollLeft - dx * 1.15;
+      }
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      viewport.classList.remove("is-dragging");
+      if (wasDraggingTrack) {
+        setTimeout(() => {
+          wasDraggingTrack = false;
+        }, 50);
+      }
+    });
+
+    // Subtle cursor sheen on hover
+    allCards.forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      }, { passive: true });
+    });
+
+    // Filter tabs integrated with horizontal track
+    filterButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         const filter = btn.dataset.filter || "all";
 
-        buttons.forEach((b) => {
+        filterButtons.forEach((b) => {
           const isActive = b === btn;
           b.classList.toggle("active", isActive);
           b.setAttribute("aria-selected", String(isActive));
         });
 
-        if (grid) {
-          grid.classList.toggle("is-filtered", filter !== "all");
-        }
+        track.classList.toggle("is-filtered", filter !== "all");
 
         const visibleCards = [];
-        cards.forEach((card) => {
+        allCards.forEach((card) => {
           const matches = filter === "all" || card.dataset.category === filter;
           card.style.display = matches ? "flex" : "none";
           if (matches) visibleCards.push(card);
         });
 
+        viewport.scrollTo({ left: 0, behavior: "auto" });
+
         if (hasGSAP && !prefersReducedMotion && visibleCards.length) {
           gsap.fromTo(
             visibleCards,
-            { opacity: 0, y: 8 },
+            { opacity: 0, x: 16 },
             {
               opacity: 1,
-              y: 0,
-              duration: 0.28,
-              stagger: 0.04,
-              ease: "power2.out",
+              x: 0,
+              duration: 0.34,
+              stagger: 0.05,
+              ease: "power3.out",
               clearProps: "opacity,transform",
             }
           );
         }
 
-        if (hasScrollTrigger) {
-          ScrollTrigger.refresh();
-        }
+        requestAnimationFrame(updateTrackUI);
+        if (hasScrollTrigger) ScrollTrigger.refresh();
       });
     });
+
+    updateTrackUI();
   }
 
   /* ----------------------------------------
-   * 5. Project Case Study Modal & Gallery
+   * 5. Project Case Study Modal & Full Asset Galleries
    * ---------------------------------------- */
   const projectData = {
     ebay: {
@@ -199,31 +341,42 @@
       tag: "Web development",
       title: "Furniland E-Commerce Website",
       meta: "Dec 2025 · Team project · PHP, MySQL, phpMyAdmin, HTML/CSS",
-      desc: "Built a full-stack online furniture store featuring customer shopping flows and a role-based administrative panel backed by a relational MySQL database.",
+      desc: "Built a full-stack online furniture store featuring customer catalog browsing, vendor & sort filters, product details, authentication, transaction history, and a role-based admin panel backed by MySQL.",
       highlights: [
-        "Implemented product catalog browsing, search/filter features, shopping cart, checkout flow, and order history.",
-        "Developed a role-based admin dashboard for managing inventory, categories, users, and customer transactions.",
-        "Modeled and managed relational database tables and queries via MySQL and phpMyAdmin.",
-        "Structured straightforward navigation across customer and admin views.",
+        "Implemented product catalog browsing with vendor filters, sorting (A–Z / Z–A), search, product detail view, cart, and order history.",
+        "Built role-based authentication and an admin dashboard for managing products, vendors, users, and viewing all transactions.",
+        "Modeled relational MySQL tables (products, transactions, users, vendors) and managed queries via phpMyAdmin.",
+        "Structured consistent dark-theme UI across both customer storefront and administrative workflows.",
       ],
       images: [
-        { src: "assets/furniland1.png", caption: "Customer home and catalog — featured furniture cards with pricing" },
-        { src: "assets/furniland2.png", caption: "Admin dashboard — role-based access to products, vendors, users, and transactions" },
-        { src: "assets/furniland4.png", caption: "Manage products — search, vendor filter, and CRUD actions" },
-        { src: "assets/furniland3.png", caption: "Transaction history — order summary and purchased line items" },
+        { src: "assets/furniland/extra-6.jpg", caption: "Product catalog — vendor filter, sorting, and product search bar" },
+        { src: "assets/furniland/extra-7.jpg", caption: "Filtered catalog — Rustika vendor sorted by Name Z–A" },
+        { src: "assets/furniland1.png", caption: "Customer home — featured furniture recommendations with pricing" },
+        { src: "assets/furniland/extra-2.jpg", caption: "Product detail — description, vendor location, quantity selector, and cart CTA" },
+        { src: "assets/furniland/extra-3.jpg", caption: "Sign in — customer & admin authentication screen" },
+        { src: "assets/furniland3.png", caption: "Customer transaction history — order summary and line items" },
+        { src: "assets/furniland2.png", caption: "Admin dashboard — role-based entry to products, vendors, users, and transactions" },
+        { src: "assets/furniland4.png", caption: "Admin manage products — search, vendor filter, and Edit/Delete CRUD actions" },
+        { src: "assets/furniland/extra-1.png", caption: "Admin all transactions — chronological table of completed customer orders" },
+        { src: "assets/furniland/extra-4.jpg", caption: "Database (phpMyAdmin) — products table schema and live records" },
+        { src: "assets/furniland/extra-5.jpg", caption: "Database (phpMyAdmin) — transactions table records and totals" },
       ],
     },
     stsport: {
       tag: "System analysis & design",
       title: "StSport Information System",
-      meta: "Dec 2025 · System analysis · UML, DFD, Fishbone, State diagram",
-      desc: "Produced system analysis and design blueprints for a sports field booking and equipment retail platform connecting customers, partners, and administrators.",
+      meta: "Dec 2025 · System analysis · UML, DFD, Fishbone, State, Activity, Sequence",
+      desc: "Produced complete system analysis and design blueprints in Draw.io (7 diagram sheets) for a sports field booking and equipment retail platform connecting customers, partner staff, and administrators.",
       highlights: [
-        "Analyzed business pain points using Fishbone diagrams and mapped current vs. proposed workflows.",
-        "Modeled system processes and data flows with Context Diagrams, DFDs, and process flowcharts.",
-        "Created UML artifacts including Use Case, Sequence, Class, and State diagrams covering bookings, payments, partner confirmation, and reporting.",
-        "Standardized requirements for periodic administrative reporting and inventory tracking.",
+        "Analyzed root causes of booking discrepancies and partner onboarding friction using Fishbone diagrams.",
+        "Modeled end-to-end processes and data flows with Data Flow Diagrams (DFD) and Activity Diagrams.",
+        "Designed full UML suite: Use Case, Class, Sequence, and State Transition Diagrams covering bookings, payments, cancellations, and reporting.",
+        "Packaged all 7 editable diagram sheets in a single Draw.io source file available for download below.",
       ],
+      download: {
+        href: "assets/stsport-analysis-design.drawio",
+        label: "Download .drawio (7 diagrams)",
+      },
       images: [
         { src: "assets/stsport1.png", caption: "UML class diagram — domain entities, relationships, and methods" },
         { src: "assets/stsport2.png", caption: "UML use case diagram — customer, partner staff, and admin interactions" },
@@ -233,19 +386,28 @@
     socialdoor: {
       tag: "UI/UX & prototyping",
       title: "Social Door Mobile App",
-      meta: "Dec 2024 · Prototype · Figma, UI/UX, User flow",
-      desc: "Designed an interactive mobile app concept helping users discover nearby venues, book sports facilities, browse local events, and stay connected with their community.",
+      meta: "Dec 2024 · Prototype · Figma, UI/UX, User flow · 13 screens",
+      desc: "Designed an interactive mobile app concept helping users discover nearby venues, book sports facilities, browse local events, join community forums, and check live traffic CCTV updates.",
       highlights: [
-        "Mapped end-to-end user flows from onboarding and location discovery to sports facility booking and event RSVP.",
+        "Mapped end-to-end flows from splash & onboarding through sports booking, food & beverage discovery, events, and community forum.",
         "Crafted cohesive mobile interface components, navigation patterns, and reusable elements in Figma.",
-        "Built a clickable interactive prototype demonstrating key screens and flows for usability review.",
-        "Structured visual hierarchy so users can reach nearby activities in minimal taps.",
+        "Built clickable screens for facility detail, event feeds, notifications, and live CCTV traffic updates.",
+        "Structured clear visual hierarchy so users can reach nearby activities in minimal taps.",
       ],
       images: [
-        { src: "assets/social-door1.png", caption: "Home screen — activity categories, nearby bookings, and recommendations" },
-        { src: "assets/social-door2.png", caption: "Facility detail — court rules, operating hours, and booking CTA" },
-        { src: "assets/social-door3.png", caption: "Events discovery — category tabs and curated local event feed" },
-        { src: "assets/social-door4.png", caption: "Live traffic CCTV and community updates feed" },
+        { src: "assets/social-door1.png", caption: "Activities screen (mockup) — sports categories, bookings, and recommendations" },
+        { src: "assets/social-door2.png", caption: "Facility detail (mockup) — court rules, hours, and booking CTA" },
+        { src: "assets/social-door3.png", caption: "Events discovery (mockup) — category tabs and curated local event feed" },
+        { src: "assets/social-door4.png", caption: "Live traffic CCTV & community updates (mockup)" },
+        { src: "assets/social-door/splashscreen.png", caption: "Splashscreen — Social Door brand introduction" },
+        { src: "assets/social-door/onboarding-1.png", caption: "Onboarding 1 — discover places and activities nearby" },
+        { src: "assets/social-door/onboarding-2.png", caption: "Onboarding 2 — connect with local events and communities" },
+        { src: "assets/social-door/home.png", caption: "Home screen — quick navigation hub and personalized highlights" },
+        { src: "assets/social-door/jelajah.png", caption: "Explore (Jelajah) — browse nearby hangouts, dining, and venues" },
+        { src: "assets/social-door/jelajah-fnb.png", caption: "Food & Beverages detail — venue info and user recommendations" },
+        { src: "assets/social-door/forum.png", caption: "Community forum — recommended local discussions and threads" },
+        { src: "assets/social-door/notification.png", caption: "Notifications — booking confirmations and community alerts" },
+        { src: "assets/social-door/cctv-list.png", caption: "Traffic CCTV list — live road condition checkpoints" },
       ],
     },
   };
@@ -319,7 +481,7 @@
           .map(
             (img, idx) => `
               <button type="button" class="gallery-thumb${idx === 0 ? " active" : ""}" aria-label="View screenshot ${idx + 1}" data-index="${idx}">
-                <img src="${img.src}" alt="${img.caption}" />
+                <img src="${img.src}" alt="${img.caption}" loading="lazy" />
               </button>
             `
           )
@@ -365,8 +527,13 @@
 
       listEl.innerHTML = data.highlights.map((item) => `<li>${item}</li>`).join("");
 
+      const downloadBtnHtml = data.download
+        ? `<a href="${data.download.href}" download class="btn btn-secondary">${data.download.label}</a>`
+        : "";
+
       actionsEl.innerHTML = `
         <a href="#contact" class="btn btn-primary modal-contact-btn">Discuss this project</a>
+        ${downloadBtnHtml}
         <button type="button" class="btn btn-secondary modal-close-secondary">Close</button>
       `;
 
@@ -382,8 +549,8 @@
         gsap.fromTo(modal, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" });
         gsap.fromTo(
           modalCard,
-          { y: 12, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.26, ease: "power2.out" }
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.28, ease: "power3.out" }
         );
       }
 
@@ -420,6 +587,8 @@
         openModal(trigger.dataset.open);
         return;
       }
+
+      if (wasDraggingTrack) return;
 
       const media = e.target.closest(".project-card .project-media");
       if (media) {
@@ -463,10 +632,10 @@
    * Init on DOM Ready
    * ---------------------------------------- */
   document.addEventListener("DOMContentLoaded", () => {
-    initScrollProgress();
+    initScrollTracking();
     initEntrances();
     initMobileMenu();
-    initProjectFilter();
+    initProjectsTrack();
     initModal();
   });
 })();

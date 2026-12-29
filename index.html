@@ -128,142 +128,178 @@
             <h2 class="section-title">Selected projects</h2>
           </div>
 
-          <div class="filter-bar" role="tablist" aria-label="Filter projects by category">
-            <button type="button" class="filter-btn active" role="tab" aria-selected="true" data-filter="all">All</button>
-            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="data">Data &amp; BI</button>
-            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="qa">QA testing</button>
-            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="web">Web dev</button>
-            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="design">UI/UX &amp; system design</button>
+          <div class="projects-controls">
+            <div class="filter-bar" role="tablist" aria-label="Filter projects by category">
+              <button type="button" class="filter-btn active" role="tab" aria-selected="true" data-filter="all">All</button>
+              <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="data">Data &amp; BI</button>
+              <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="qa">QA testing</button>
+              <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="web">Web dev</button>
+              <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="design">UI/UX &amp; system design</button>
+            </div>
+
+            <div class="track-nav" aria-label="Project carousel navigation">
+              <span class="track-counter" id="trackCounter">01 / 05</span>
+              <button type="button" class="track-btn" id="trackPrev" aria-label="Previous project">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button type="button" class="track-btn" id="trackNext" aria-label="Next project">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="projects-grid">
-          <!-- Project 1: eBay -->
-          <article class="project-card gs-reveal" data-category="data" data-project="ebay">
-            <div class="project-media media-ebay">
-              <img src="assets/ebay5.png" alt="eBay Gaming Products Dashboard" class="media-img-cover" />
-            </div>
-            <div class="project-body">
-              <div class="project-top-meta">
-                <span class="project-meta">Jun 2026 · Group project</span>
-                <span class="project-count">6 shots</span>
+        <div class="projects-viewport" id="projectsViewport">
+          <div class="projects-track" id="projectsTrack">
+            <!-- Project 1: eBay -->
+            <article class="project-card gs-card" data-category="data" data-project="ebay">
+              <div class="project-media media-ebay">
+                <div class="media-frame media-toned">
+                  <img src="assets/ebay5.png" alt="eBay Gaming Products Dashboard" class="media-img-cover" />
+                </div>
+                <span class="media-caption">Excel Power Pivot dashboard · 35,429 rows</span>
               </div>
-              <h3>eBay Gaming Products Dashboard</h3>
-              <p>Modeled 35,429 transactions ($2.76M total revenue) into a 5-table Star Schema with Power Query, Power Pivot, DAX, and Goal Seek.</p>
-              <div class="project-pills">
-                <span>Power Query</span><span>Power Pivot</span><span>DAX</span><span>Goal Seek</span>
+              <div class="project-body">
+                <div class="project-top-meta">
+                  <span class="project-meta">Jun 2026 · Group project</span>
+                  <span class="project-count">6 shots</span>
+                </div>
+                <h3>eBay Gaming Products Dashboard</h3>
+                <p>Modeled 35,429 transactions ($2.76M total revenue) into a 5-table Star Schema with Power Query, Power Pivot, DAX, and Goal Seek.</p>
+                <div class="project-pills">
+                  <span>Power Query</span><span>Power Pivot</span><span>DAX</span><span>Goal Seek</span>
+                </div>
+                <button type="button" class="card-action" data-open="ebay">
+                  <span>View case study</span>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7"/><path d="M8 7h9v9"/>
+                  </svg>
+                </button>
               </div>
-              <button type="button" class="card-action" data-open="ebay">
-                <span>View case study</span>
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M7 17 17 7"/><path d="M8 7h9v9"/>
-                </svg>
-              </button>
-            </div>
-          </article>
+            </article>
 
-          <!-- Project 2: Periplus -->
-          <article class="project-card gs-reveal" data-category="qa" data-project="periplus">
-            <div class="project-media media-periplus">
-              <div class="media-stack">
-                <img src="assets/periplus1.png" alt="Periplus test case matrix" class="stack-top" />
-                <img src="assets/periplus3.png" alt="Periplus registration test documentation" class="stack-bottom" />
+            <!-- Project 2: Periplus -->
+            <article class="project-card gs-card" data-category="qa" data-project="periplus">
+              <div class="project-media media-periplus">
+                <div class="media-frame media-toned">
+                  <div class="media-stack">
+                    <img src="assets/periplus1.png" alt="Periplus test case matrix" class="stack-top" />
+                    <img src="assets/periplus3.png" alt="Periplus registration test documentation" class="stack-bottom" />
+                  </div>
+                </div>
+                <span class="media-caption">Manual QA test matrix &amp; execution proof</span>
               </div>
-            </div>
-            <div class="project-body">
-              <div class="project-top-meta">
-                <span class="project-meta">Jan 2026 · Group project</span>
-                <span class="project-count">7 shots</span>
+              <div class="project-body">
+                <div class="project-top-meta">
+                  <span class="project-meta">Jan 2026 · Group project</span>
+                  <span class="project-count">7 shots</span>
+                </div>
+                <h3>Periplus Manual Website Testing</h3>
+                <p>Authored and executed 20 positive &amp; negative test cases with boundary value analysis, uncovering 10 functional &amp; UI defects.</p>
+                <div class="project-pills">
+                  <span>Black-box</span><span>BVA</span><span>Bug report</span><span>Google Sheets</span>
+                </div>
+                <button type="button" class="card-action" data-open="periplus">
+                  <span>View case study</span>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7"/><path d="M8 7h9v9"/>
+                  </svg>
+                </button>
               </div>
-              <h3>Periplus Manual Website Testing</h3>
-              <p>Authored and executed 20 positive &amp; negative test cases with boundary value analysis, uncovering 10 functional &amp; UI defects.</p>
-              <div class="project-pills">
-                <span>Black-box</span><span>BVA</span><span>Bug report</span><span>Google Sheets</span>
-              </div>
-              <button type="button" class="card-action" data-open="periplus">
-                <span>View case study</span>
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M7 17 17 7"/><path d="M8 7h9v9"/>
-                </svg>
-              </button>
-            </div>
-          </article>
+            </article>
 
-          <!-- Project 3: Furniland -->
-          <article class="project-card gs-reveal" data-category="web" data-project="furniland">
-            <div class="project-media media-furniland">
-              <img src="assets/furniland1.png" alt="Furniland E-Commerce catalog" class="media-img-contain" />
-            </div>
-            <div class="project-body">
-              <div class="project-top-meta">
-                <span class="project-meta">Dec 2025 · Team project</span>
-                <span class="project-count">4 shots</span>
+            <!-- Project 3: Furniland -->
+            <article class="project-card gs-card" data-category="web" data-project="furniland">
+              <div class="project-media media-furniland">
+                <div class="media-frame">
+                  <img src="assets/furniland/extra-6.jpg" alt="Furniland E-Commerce catalog with filters" class="media-img-cover" />
+                </div>
+                <span class="media-caption">Full-stack catalog, admin &amp; MySQL tables</span>
               </div>
-              <h3>Furniland E-Commerce Website</h3>
-              <p>Full-stack furniture store with catalog browsing, cart, checkout, transaction history, and role-based admin dashboard.</p>
-              <div class="project-pills">
-                <span>PHP</span><span>MySQL</span><span>phpMyAdmin</span><span>HTML/CSS</span>
+              <div class="project-body">
+                <div class="project-top-meta">
+                  <span class="project-meta">Dec 2025 · Team project</span>
+                  <span class="project-count">11 shots</span>
+                </div>
+                <h3>Furniland E-Commerce Website</h3>
+                <p>Full-stack furniture store with catalog filtering, product details, cart, transaction history, MySQL database, and role-based admin panel.</p>
+                <div class="project-pills">
+                  <span>PHP</span><span>MySQL</span><span>phpMyAdmin</span><span>HTML/CSS</span>
+                </div>
+                <button type="button" class="card-action" data-open="furniland">
+                  <span>View case study</span>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7"/><path d="M8 7h9v9"/>
+                  </svg>
+                </button>
               </div>
-              <button type="button" class="card-action" data-open="furniland">
-                <span>View case study</span>
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M7 17 17 7"/><path d="M8 7h9v9"/>
-                </svg>
-              </button>
-            </div>
-          </article>
+            </article>
 
-          <!-- Project 4: StSport -->
-          <article class="project-card gs-reveal" data-category="design" data-project="stsport">
-            <div class="project-media media-stsport">
-              <img src="assets/stsport1.png" alt="StSport UML class diagram" class="media-img-contain" />
-            </div>
-            <div class="project-body">
-              <div class="project-top-meta">
-                <span class="project-meta">Dec 2025 · System analysis</span>
-                <span class="project-count">3 shots</span>
+            <!-- Project 4: StSport -->
+            <article class="project-card gs-card" data-category="design" data-project="stsport">
+              <div class="project-media media-stsport">
+                <div class="media-frame">
+                  <img src="assets/stsport1.png" alt="StSport UML class diagram" class="media-img-contain" />
+                </div>
+                <span class="media-caption">UML, DFD, Fishbone &amp; 7 draw.io sheets</span>
               </div>
-              <h3>StSport Information System</h3>
-              <p>End-to-end system modeling for sports field booking, equipment purchase, partner confirmation, and admin periodic reporting.</p>
-              <div class="project-pills">
-                <span>UML</span><span>DFD</span><span>Fishbone</span><span>State diagram</span>
+              <div class="project-body">
+                <div class="project-top-meta">
+                  <span class="project-meta">Dec 2025 · System analysis</span>
+                  <span class="project-count">3 shots · .drawio</span>
+                </div>
+                <h3>StSport Information System</h3>
+                <p>End-to-end system modeling for sports field booking, equipment purchase, partner confirmation, and admin periodic reporting.</p>
+                <div class="project-pills">
+                  <span>UML</span><span>DFD</span><span>Fishbone</span><span>Draw.io (7)</span>
+                </div>
+                <button type="button" class="card-action" data-open="stsport">
+                  <span>View case study</span>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7"/><path d="M8 7h9v9"/>
+                  </svg>
+                </button>
               </div>
-              <button type="button" class="card-action" data-open="stsport">
-                <span>View case study</span>
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M7 17 17 7"/><path d="M8 7h9v9"/>
-                </svg>
-              </button>
-            </div>
-          </article>
+            </article>
 
-          <!-- Project 5: Social Door -->
-          <article class="project-card gs-reveal" data-category="design" data-project="socialdoor">
-            <div class="project-media media-socialdoor">
-              <div class="media-phones">
-                <img src="assets/social-door2.png" alt="Social Door facility detail screen" class="phone-side phone-left" />
-                <img src="assets/social-door1.png" alt="Social Door home screen" class="phone-center" />
-                <img src="assets/social-door3.png" alt="Social Door events screen" class="phone-side phone-right" />
+            <!-- Project 5: Social Door -->
+            <article class="project-card gs-card" data-category="design" data-project="socialdoor">
+              <div class="project-media media-socialdoor">
+                <div class="media-frame">
+                  <div class="media-phones">
+                    <img src="assets/social-door2.png" alt="Social Door facility detail screen" class="phone-side phone-left" />
+                    <img src="assets/social-door1.png" alt="Social Door home screen" class="phone-center" />
+                    <img src="assets/social-door3.png" alt="Social Door events screen" class="phone-side phone-right" />
+                  </div>
+                </div>
+                <span class="media-caption">Mobile UI prototype · 13 screens</span>
               </div>
-            </div>
-            <div class="project-body">
-              <div class="project-top-meta">
-                <span class="project-meta">Dec 2024 · Prototype</span>
-                <span class="project-count">4 shots</span>
+              <div class="project-body">
+                <div class="project-top-meta">
+                  <span class="project-meta">Dec 2024 · Prototype</span>
+                  <span class="project-count">13 shots</span>
+                </div>
+                <h3>Social Door Mobile App</h3>
+                <p>Mobile app concept connecting users to nearby places, sports facility booking, events discovery, forum, and live CCTV updates.</p>
+                <div class="project-pills">
+                  <span>Figma</span><span>UI/UX</span><span>Prototyping</span><span>User flow</span>
+                </div>
+                <button type="button" class="card-action" data-open="socialdoor">
+                  <span>View case study</span>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7"/><path d="M8 7h9v9"/>
+                  </svg>
+                </button>
               </div>
-              <h3>Social Door Mobile App</h3>
-              <p>Mobile app concept connecting users to nearby places, sports facility booking, events discovery, and local community updates.</p>
-              <div class="project-pills">
-                <span>Figma</span><span>UI/UX</span><span>Prototyping</span><span>User flow</span>
-              </div>
-              <button type="button" class="card-action" data-open="socialdoor">
-                <span>View case study</span>
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M7 17 17 7"/><path d="M8 7h9v9"/>
-                </svg>
-              </button>
-            </div>
-          </article>
+            </article>
+          </div>
+        </div>
+
+        <div class="track-footer gs-reveal">
+          <div class="track-progress-bar" aria-hidden="true">
+            <span class="track-progress-fill" id="trackProgress"></span>
+          </div>
+          <span class="track-hint">Drag horizontally or use arrows</span>
         </div>
       </div>
     </section>
